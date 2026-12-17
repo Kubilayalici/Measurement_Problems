@@ -87,18 +87,7 @@ def course_weighted_rating(
 
 
 def summarize_by_questions(dataframe: pd.DataFrame) -> pd.DataFrame:
-    return dataframe.groupby("Questions Asked").agg({"Questions Asked": "count", "Rating": "mean"})
-
-
-def main(csv_path: str, current_date: str = "2021-02-10 0:0:0") -> None:
-    df_raw = load_course_reviews(csv_path)
-    df = prepare_time_features(df_raw, current_date=current_date)
-
-    print("Rows, Cols:", df.shape)
-    print("Average Rating:", average_rating(df))
-    print("Time-Weighted Average:", time_based_weighted_average(df))
-    print("User-Weighted Average:", user_based_weighted_average(df))
-    print("Weighted Course Rating (50/50):", course_weighted_rating(df))
+    return dataframe.groupby("Questions Asked").agg(reviews=("Rating", "count"), rating_mean=("Rating", "mean"))
 
 
 if __name__ == "__main__":
@@ -111,17 +100,18 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
+    if args.time_w + args.user_w != 100:
+        parser.error("--time-w and --user-w must add up to 100")
+
     df_raw = load_course_reviews(args.csv)
     df = prepare_time_features(df_raw, current_date=args.date)
 
     print("Rows, Cols:", df.shape)
-    print("Average Rating:", average_rating(df))
-    print("Time-Weighted Average:", time_based_weighted_average(df))
-    print("User-Weighted Average:", user_based_weighted_average(df))
-    print(
-        "Weighted Course Rating (time/user):",
-        course_weighted_rating(df, time_w=args.time_w, user_w=args.user_w),
-    )
+    print(f"Average Rating: {average_rating(df):.4f}")
+    print(f"Time-Weighted Average: {time_based_weighted_average(df):.4f}")
+    print(f"User-Weighted Average: {user_based_weighted_average(df):.4f}")
+    print(f"Weighted Course Rating ({args.time_w:g}/{args.user_w:g}): "
+          f"{course_weighted_rating(df, time_w=args.time_w, user_w=args.user_w):.4f}")
 
     if args.summary:
         print("\nQuestions Asked summary:")

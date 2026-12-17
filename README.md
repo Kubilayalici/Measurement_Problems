@@ -1,36 +1,31 @@
-# Measurement Problems — Course Rating Utilities
+# Measurement Problems: Course Rating
 
-Portable and scriptable utilities to compute course rating metrics:
+A plain average treats a 5-star review from someone who watched 2% of a course the same as one from someone who finished it, and a review from two years ago the same as last week's. This script computes a course score that weights recent reviews and reviews from users who progressed further more heavily.
 
-- Average rating
-- Time-based weighted average (recent ratings weighted higher)
-- User-based weighted average (by course progress buckets)
-- Combined weighted rating
+Based on Udemy-style course review data (`course_reviews.csv`: `Rating`, `Timestamp`, `Progress`, `Questions Asked`, ...).
 
-## Requirements
+## Metrics
 
-- Python 3.8+
-- pandas
+| Metric | How |
+|---|---|
+| Average | mean of all ratings |
+| Time-based weighted average | reviews in the last 30 / 30-90 / 90-180 / 180+ days weighted 28 / 26 / 24 / 22% |
+| User-based weighted average | reviews by progress 0-10 / 10-45 / 45-75 / 75-100% weighted 22 / 24 / 26 / 28% |
+| Weighted course rating | time-based and user-based averages combined (50/50 by default) |
 
-Install dependencies:
+The bucket weights are a business choice; the functions take them as parameters so they can be changed.
 
-```
-pip install pandas
-```
+## Run
 
-## Usage
-
-Run the CLI with your CSV path. The CSV must include columns: `Timestamp`, `Rating`, `Progress`, and `Questions Asked`.
-
-```
-python rating.py --csv path/to/course_reviews.csv [--date "2021-02-10 0:0:0"] [--time-w 50] [--user-w 50] [--summary]
+```bash
+pip install -r requirements.txt
+python rating.py --csv course_reviews.csv --summary
 ```
 
-### Example
+Options:
 
-```
-python rating.py --csv datasets/course_reviews.csv --summary
-```
+- `--date "2021-02-10"`: reference date for the time buckets (the dataset ends on this date)
+- `--time-w 60 --user-w 40`: change the mix of the two weighted averages (must add up to 100)
+- `--summary`: number of reviews and average rating by number of questions asked
 
-Outputs include dataset shape, average, time-weighted, user-weighted, and combined rating. `--summary` prints an aggregation by `Questions Asked`.
-
+The functions (`time_based_weighted_average`, `user_based_weighted_average`, `course_weighted_rating`) can also be imported and used on any DataFrame with the same columns.
